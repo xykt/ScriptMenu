@@ -1,5 +1,5 @@
 #!/bin/bash
-script_version="v2026-01-28"
+script_version="v2026-02-07"
 Font_B="\033[1m"
 Font_D="\033[2m"
 Font_I="\033[3m"
@@ -104,12 +104,22 @@ smenu[shardstandard]="Standard Mode"
 smenu[shardfast]="Fast Mode"
 smenu[sharddisk]="Disk Mode"
 smenu[shardverbose]="Verbose Mode"
+smenu[shardcustom]="Custom Lite Mode"
 smenu[shardfundir]="Parameter: Specify Disk Test Path"
 smenu[shardfunautodep]="Parameter: Auto-install Dependencies"
 smenu[shardfunfull]="Parameter: Show Full IP & Path in Report"
 smenu[shardreturn]="Return to Main Menu"
 smenu[shardfundirtitle]="Setting: Specify Disk Test Path (Defaults Current Path)"
 smenu[shardfundirinput]="Please enter the disk test path (Absolute or Relative):"
+smenu[shardcustomtitle]="Setting: Specify Detection Content Sections"
+smenu[shardcustominput]="Please select/deselect with space button:"
+smenu[shardcustomos]="Operating System Information"
+smenu[shardcustommb]="Motherboard Information"
+smenu[shardcustomcpu]="CPU Review"
+smenu[shardcustomgpu]="GPU Review"
+smenu[shardcustommem]="Memory Review"
+smenu[shardcustomdisk]="Disk Review"
+smenu[shardcustommark]="HQ Weighted Hardware Benchmark"
 smenu[ipv46title]="Select IPv4/IPv6 Detection Type"
 smenu[ipv46menu]="Please select the detection type:"
 smenu[ipv46v4v6]="IPv4 and IPv6 Dual Stack"
@@ -179,12 +189,22 @@ smenu[shardstandard]="标准模式"
 smenu[shardfast]="快速模式"
 smenu[sharddisk]="硬盘模式"
 smenu[shardverbose]="深度模式"
+smenu[shardcustom]="自定义精简模式"
 smenu[shardfundir]="参数：指定硬盘测试路径"
 smenu[shardfunautodep]="参数：自动安装依赖"
 smenu[shardfunfull]="参数：报告展示完整IP及路径"
 smenu[shardreturn]="返回主菜单"
 smenu[shardfundirtitle]="设定：指定硬盘测试路径（默认为当前路径）"
 smenu[shardfundirinput]="请输入硬盘测试路径："
+smenu[shardcustomtitle]="设定：指定需要检测的内容章节"
+smenu[shardcustominput]="请按空格选择/反选："
+smenu[shardcustomos]="操作系统信息"
+smenu[shardcustommb]="主板信息"
+smenu[shardcustomcpu]="CPU测评"
+smenu[shardcustomgpu]="显卡测评"
+smenu[shardcustommem]="内存测评"
+smenu[shardcustomdisk]="硬盘测评"
+smenu[shardcustommark]="HQ硬件加权评分"
 smenu[ipv46title]="选择IPv4/IPv6检测类型"
 smenu[ipv46menu]="请选择检测类型："
 smenu[ipv46v4v6]="IPv4及IPv6双栈"
@@ -396,8 +416,9 @@ local optn2=""
 local optn3=1
 local optn4=0
 local opth1=""
-local opth2=1
-local opth3=0
+local opth2=""
+local opth3=1
+local opth4=0
 local msgi1
 local msgi2
 local msgi3="${smenu[enable]}"
@@ -405,8 +426,8 @@ local msgi4="${smenu[disable]}"
 local msgn3="${smenu[enable]}"
 local msgn4="${smenu[disable]}"
 local msgh1
-local msgh2="${smenu[enable]}"
-local msgh3="${smenu[disable]}"
+local msgh3="${smenu[enable]}"
+local msgh4="${smenu[disable]}"
 while true;do
 cmd=""
 choice=""
@@ -423,7 +444,7 @@ if [[ -z $mode_func ]];then
 choice=$(whiptail --title "${smenu[ttitle]}" --menu "${smenu[tmenu]}" \
 --ok-button "${smenu[ok]}" \
 --cancel-button "${smenu[exit]}" \
-16 60 6 \
+17 60 6 \
 "1" "${smenu[tip]}" \
 "2" "${smenu[tnet]}" \
 "3" "${smenu[thard]}" \
@@ -456,7 +477,7 @@ fi
 subchoice=$(whiptail --title "${smenu[siptitle]}" --menu "${smenu[sipmenu]}" \
 --ok-button "${smenu[ok]}" \
 --cancel-button "${smenu[exit]}" \
-16 60 6 \
+17 60 6 \
 "1" "${smenu[sipstart]}" \
 "a" "${smenu[sipfuniface]}$msgi1" \
 "b" "${smenu[sipfunproxy]}$msgi2" \
@@ -517,7 +538,7 @@ while true;do
 subchoice=$(whiptail --title "${smenu[snettitle]}" --menu "${smenu[snetmenu]}" \
 --ok-button "${smenu[ok]}" \
 --cancel-button "${smenu[exit]}" \
-16 60 8 \
+17 60 8 \
 "1" "${smenu[snetfull]}" \
 "2" "${smenu[snetlite]}" \
 "3" "${smenu[snetroute]}" \
@@ -547,7 +568,7 @@ break
 [[ $optn4 -eq 1 ]]&&cmd+=" -f"
 break
 ;;
-5)optn2=$(whiptail --title "${smenu[snetcustomtitle]}" --checklist "${smenu[snetcustominput]}" --ok-button "${smenu[ok]}" --cancel-button "${smenu[exit]}" 16 60 7 \
+5)optn2=$(whiptail --title "${smenu[snetcustomtitle]}" --checklist "${smenu[snetcustominput]}" --ok-button "${smenu[ok]}" --cancel-button "${smenu[exit]}" 17 60 7 \
 "1" "${smenu[snetcustombgp]}" ON \
 "2" "${smenu[snetcustomlocal]}" ON \
 "3" "${smenu[snetcustomconn]}" ON \
@@ -607,54 +628,59 @@ fi
 subchoice=$(whiptail --title "${smenu[shardtitle]}" --menu "${smenu[shardmenu]}" \
 --ok-button "${smenu[ok]}" \
 --cancel-button "${smenu[exit]}" \
-16 60 8 \
+17 60 9 \
 "1" "${smenu[shardstandard]}" \
 "2" "${smenu[shardfast]}" \
 "3" "${smenu[sharddisk]}" \
 "4" "${smenu[shardverbose]}" \
+"5" "${smenu[shardcustom]}" \
 "a" "${smenu[shardfundir]}$msgh1" \
-"b" "${smenu[shardfunautodep]}$msgh2" \
-"c" "${smenu[shardfunfull]}$msgh3" \
+"b" "${smenu[shardfunautodep]}$msgh3" \
+"c" "${smenu[shardfunfull]}$msgh4" \
 "0" "${smenu[shardreturn]}" 3>&1 1>&2 2>&3)
 case $subchoice in
 1)[[ -n $opth1 ]]&&cmd+=" -d $opth1"
-[[ $opth2 -eq 1 ]]&&cmd+=" -y"
-[[ $opth3 -eq 1 ]]&&cmd+=" -f"
+[[ $opth3 -eq 1 ]]&&cmd+=" -y"
+[[ $opth4 -eq 1 ]]&&cmd+=" -f"
 break
 ;;
 2)cmd+=" -F"
 [[ -n $opth1 ]]&&cmd+=" -d $opth1"
-[[ $opth2 -eq 1 ]]&&cmd+=" -y"
-[[ $opth3 -eq 1 ]]&&cmd+=" -f"
+[[ $opth3 -eq 1 ]]&&cmd+=" -y"
+[[ $opth4 -eq 1 ]]&&cmd+=" -f"
 break
 ;;
 3)cmd+=" -D"
 [[ -n $opth1 ]]&&cmd+=" -d $opth1"
-[[ $opth2 -eq 1 ]]&&cmd+=" -y"
-[[ $opth3 -eq 1 ]]&&cmd+=" -f"
+[[ $opth3 -eq 1 ]]&&cmd+=" -y"
+[[ $opth4 -eq 1 ]]&&cmd+=" -f"
 break
 ;;
 4)cmd+=" -V"
 [[ -n $opth1 ]]&&cmd+=" -d $opth1"
-[[ $opth2 -eq 1 ]]&&cmd+=" -y"
-[[ $opth3 -eq 1 ]]&&cmd+=" -f"
+[[ $opth3 -eq 1 ]]&&cmd+=" -y"
+[[ $opth4 -eq 1 ]]&&cmd+=" -f"
+break
+;;
+5)opth2=$(whiptail --title "${smenu[shardcustomtitle]}" --checklist "${smenu[shardcustominput]}" --ok-button "${smenu[ok]}" --cancel-button "${smenu[exit]}" 17 60 7 \
+"1" "${smenu[shardcustomos]}" ON \
+"2" "${smenu[shardcustommb]}" ON \
+"3" "${smenu[shardcustomcpu]}" ON \
+"4" "${smenu[shardcustomgpu]}" OFF \
+"5" "${smenu[shardcustommem]}" OFF \
+"6" "${smenu[shardcustomdisk]}" OFF \
+"7" "${smenu[shardcustommark]}" ON 3>&1 1>&2 2>&3)
+opth2="${opth2//[\" ]/}"
+opth2=$(seq 1 7|grep -o "[^$opth2]"|tr -d '\n')
+cmd+=" -S $opth2"
+[[ $opth3 -eq 1 ]]&&cmd+=" -y"
+[[ $opth4 -eq 1 ]]&&cmd+=" -f"
 break
 ;;
 a)opth1=$(whiptail --title "${smenu[shardfundirtitle]}" --inputbox "${smenu[shardfundirinput]}" --ok-button "${smenu[ok]}" --cancel-button "${smenu[cancel]}" 10 60 "$opth1" 3>&1 1>&2 2>&3)
 continue
 ;;
 b)if
-[[ $opth2 -eq 0 ]]
-then
-opth2=1
-msgh2="${smenu[enable]}"
-else
-opth2=0
-msgh2="${smenu[disable]}"
-fi
-continue
-;;
-c)if
 [[ $opth3 -eq 0 ]]
 then
 opth3=1
@@ -662,6 +688,17 @@ msgh3="${smenu[enable]}"
 else
 opth3=0
 msgh3="${smenu[disable]}"
+fi
+continue
+;;
+c)if
+[[ $opth4 -eq 0 ]]
+then
+opth4=1
+msgh4="${smenu[enable]}"
+else
+opth4=0
+msgh4="${smenu[disable]}"
 fi
 continue
 ;;
@@ -682,7 +719,7 @@ if [[ $IPV4check -eq 1 && $IPV6check -eq 1 && $IPV4work -eq 1 && $IPV6work -eq 1
 ipvchoice=$(whiptail --title "${smenu[ipv46title]}" --menu "${smenu[ipv46menu]}" \
 --ok-button "${smenu[ok]}" \
 --cancel-button "${smenu[exit]}" \
-16 60 3 \
+17 60 3 \
 "1" "${smenu[ipv46v4v6]}" \
 "2" "${smenu[ipv46v4]}" \
 "3" "${smenu[ipv46v6]}" 3>&1 1>&2 2>&3)
